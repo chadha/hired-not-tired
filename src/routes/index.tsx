@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Compass, FileCheck2, MessageCircleHeart } from "lucide-react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { Logo, EngineBadge } from "@/components/hnt/brand";
 import { ErrorNote } from "@/components/hnt/cards";
 import { LinkedInSignInActions } from "@/components/hnt/linkedin-auth";
@@ -41,21 +40,6 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const heroVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
-};
-
-const featureListVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.08 } },
-};
-
-const featureCardVariants: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } },
-};
-
 const benefits = [
   {
     icon: Compass,
@@ -77,7 +61,6 @@ const benefits = [
 
 function Index() {
   const nav = useNavigate();
-  const reduceMotion = useReducedMotion() ?? false;
   const [demoBusy, setDemoBusy] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [checking, setChecking] = useState(isLiveApi);
@@ -212,7 +195,7 @@ function Index() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-5 pb-20 pt-12 sm:pt-24">
-        <motion.div className="max-w-3xl" variants={heroVariants} initial={false} animate="visible">
+        <div className="animate-rise max-w-3xl">
           <h1 className="max-w-3xl text-5xl font-bold leading-[1.04] sm:text-7xl">
             You are more than your CV.
           </h1>
@@ -246,29 +229,18 @@ function Index() {
             employment history, skills or connections. Optional career information is added later
             with your confirmation.
           </p>
-        </motion.div>
-        <motion.section
-          aria-label="What you can do"
-          className="mt-20 grid gap-4 md:grid-cols-3"
-          variants={featureListVariants}
-          initial={false}
-          {...(reduceMotion ? {} : { whileInView: "visible" })}
-          viewport={{ once: true, amount: 0.2 }}
-        >
+        </div>
+        <section aria-label="What you can do" className="mt-20 grid gap-4 md:grid-cols-3">
           {benefits.map((benefit) => (
-            <motion.div
-              key={benefit.title}
-              variants={featureCardVariants}
-              className="rounded-[20px] border border-border bg-card p-6"
-            >
+            <div key={benefit.title} className="rounded-[20px] border border-border bg-card p-6">
               <benefit.icon className="h-5 w-5 text-primary" />
               <h2 className="mt-4 text-xl font-bold">{benefit.title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {benefit.description}
               </p>
-            </motion.div>
+            </div>
           ))}
-        </motion.section>
+        </section>
       </main>
     </div>
   );

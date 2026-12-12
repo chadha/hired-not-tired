@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { isLiveApi } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +17,22 @@ export function LogoMark({
   hovered?: boolean;
   reduceMotion?: boolean;
 }) {
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
+
+  const arrow = (
+    <path
+      d="M62 72 V26 M50 37 L62 25 L74 37"
+      stroke="#E4572E"
+      strokeWidth="10"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="none"
+    />
+  );
+
   return (
     <svg viewBox="0 0 96 96" className={cn("h-10 w-10 shrink-0", className)} aria-hidden="true">
       <rect width="96" height="96" rx="24" fill={variant === "light" ? "#14213D" : "#FFFFFF"} />
@@ -27,31 +43,15 @@ export function LogoMark({
         strokeLinecap="round"
         fill="none"
       />
-      {reduceMotion ? (
-        <g>
-          <path
-            d="M62 72 V26 M50 37 L62 25 L74 37"
-            stroke="#E4572E"
-            strokeWidth="10"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
-        </g>
+      {!hydrated || reduceMotion ? (
+        <g>{arrow}</g>
       ) : (
         <motion.g
           initial={false}
           animate={{ y: hovered ? -6 : 0 }}
           transition={{ type: "spring", stiffness: 300, damping: 15 }}
         >
-          <path
-            d="M62 72 V26 M50 37 L62 25 L74 37"
-            stroke="#E4572E"
-            strokeWidth="10"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
+          {arrow}
         </motion.g>
       )}
     </svg>

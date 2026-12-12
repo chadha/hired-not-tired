@@ -6,6 +6,7 @@ import {
   Scripts,
   createRootRouteWithContext,
 } from "@tanstack/react-router";
+import { MotionConfig } from "framer-motion";
 import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
@@ -61,7 +62,11 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootLayout() {
-  return <Outlet />;
+  return (
+    <MotionConfig reducedMotion="user">
+      <Outlet />
+    </MotionConfig>
+  );
 }
 
 function NotFoundPage() {

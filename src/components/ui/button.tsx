@@ -41,7 +41,11 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
+    const [hydrated, setHydrated] = React.useState(false);
     const reduceMotion = useReducedMotion() ?? false;
+    React.useEffect(() => {
+      setHydrated(true);
+    }, []);
     const classes = cn(buttonVariants({ variant, size, className }));
 
     if (asChild) {
@@ -49,15 +53,20 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     }
 
     const animate =
+      hydrated &&
       !reduceMotion &&
       !props.disabled &&
       ((variant ?? "default") === "default" || variant === "spark");
+    if (!animate) {
+      return <button className={classes} ref={ref} {...props} />;
+    }
     const motionProps = props as unknown as React.ComponentPropsWithoutRef<typeof motion.button>;
     return (
       <motion.button
         className={classes}
         ref={ref}
-        {...(animate ? { whileHover: { scale: 1.02 }, whileTap: { scale: 0.98 } } : {})}
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
         {...motionProps}
       />
     );
