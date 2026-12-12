@@ -1,14 +1,25 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
+  BACKEND_EXCLUSION_REASON,
+  BACKEND_ROLE_ID,
+  DEFAULT_BABY_STEPS,
+  DEFAULT_OBJECTIVE,
+  GUIDED_BASE_EXCLUDED,
+  GUIDED_BASE_IN_SCOPE_IDS,
   INITIAL_REVISION,
+  SAMPLE_HIRING_MANAGER,
   applyChanges,
+  formatObjectiveTitle,
   interpretCorrection,
   runDiscovery,
+  shouldExcludePureBackend,
   type CriteriaChange,
   type CriteriaRevision,
   type DiscoveryDataSource,
   type DiscoveryResult,
+  type GuidedStepId,
+  type ObjectiveTimeframe,
   type ProfessionalDna,
   type Review,
   type Reviews,
@@ -17,6 +28,7 @@ import {
 
 export type Scenario = "normal" | "partial" | "empty" | "error_once";
 export type SearchKind = "exploratory" | "refined";
+export type ConnectStatus = "idle" | "loading" | "connected";
 
 export interface SearchCycle extends DiscoveryResult {
   id: number;
@@ -52,14 +64,32 @@ type NewMessage = Message extends infer M ? (M extends Message ? Omit<M, "id"> :
 
 export const INSIGHT_CAPABILITY_ID = "cap-product";
 
+const INITIAL_GUIDED_REVISION: CriteriaRevision = {
+  ...INITIAL_REVISION,
+  criteria: {
+    ...INITIAL_REVISION.criteria,
+    targetFamilies: ["ai_product", "solutions_architecture", "backend"],
+    excludedSeniorities: ["staff", "principal"],
+  },
+};
+
 export function useDiscoveryDemo(source: DiscoveryDataSource) {
   const nextId = useRef(1);
+  const timersRef = useRef<number[]>([]);
+  const githubConnectedRef = useRef(false);
+  const linkedinConnectedRef = useRef(false);
+
+  // Step 1 — Connect
+  const [githubStatus, setGithubStatus] = useState<ConnectStatus>("idle");
+  const [linkedinStatus, setLinkedinStatus] = useState<ConnectStatus>("idle");
   const [started, setStarted] = useState(false);
+
+  // Loaded sample data
   const [dna, setDna] = useState<ProfessionalDna | null>(null);
   const [dnaStatus, setDnaStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [reviews, setReviews] = useState<Reviews>({});
   const [directionReviews, setDirectionReviews] = useState<Record<string, "kept" | "rejected">>({});
-  const [revisions, setRevisions] = useState<CriteriaRevision[]>([INITIAL_REVISION]);
+  const [revisions, setRevisions] = useState<CriteriaRevision[]>([INITIAL_GUIDED_REVISION]);
   const [pool, setPool] = useState<SampleOpportunity[]>([]);
   const [cycles, setCycles] = useState<SearchCycle[]>([]);
   const [search, setSearch] = useState<{ status: "idle" | "loading" | "error"; kind: SearchKind }>({
@@ -76,6 +106,52 @@ export function useDiscoveryDemo(source: DiscoveryDataSource) {
   const [xrayOpened, setXrayOpened] = useState(false);
   const [selectedCapabilityId, setSelectedCapabilityId] = useState(INSIGHT_CAPABILITY_ID);
 
+  // Step 2 — Discover
+  const [step2Revealed, setStep2Revealed] = useState(false);
+  const [selectedPreferenceChips, setSelectedPreferenceChips] = useState<string[]>([]);
+  const [preferenceFreeText, setPreferenceFreeText] = useState("");
+  const [preferenceSubmitted, setPreferenceSubmitted] = useState(false);
+
+  // Step 3 — Objective
+  const [step3Revealed, setStep3Revealed] = useState(false);
+  const [objectiveBaseTitle, setObjectiveBaseTitle] = useState<string>(DEFAULT_OBJECTIVE.baseTitle);
+  const [objectiveTimeframe, setObjectiveTimeframe] = useState<ObjectiveTimeframe>(
+    DEFAULT_OBJECTIVE.timeframeMonths,
+  );
+  const [objectiveConfirmed, setObjectiveConfirmed] = useState(false);
+
+  // Step 4 — Baby Steps
+  const [step4Revealed, setStep4Revealed] = useState(false);
+  const [completedStepIds, setCompletedStepIds] = useState<string[]>([]);
+  const [draftAssistantOpen, setDraftAssistantOpen] = useState(false);
+  const [caseStudyDraft, setCaseStudyDraft] = useState<string>(
+    DEFAULT_BABY_STEPS[0]?.sampleDraft ?? "",
+  );
+  const [linkedinHeadline, setLinkedinHeadline] = useState<string>(
+    DEFAULT_BABY_STEPS[1]?.suggestedHeadline ?? "",
+  );
+  const [linkedinHeadlineStatus, setLinkedinHeadlineStatus] = useState<"proposal" | "confirmed">(
+    "proposal",
+  );
+  const [linkedinHeadlineChoice, setLinkedinHeadlineChoice] = useState<"use" | "edit" | null>(null);
+  const [stepsSaved, setStepsSaved] = useState(false);
+
+  // Step 5 — Introduce & Closing
+  const [step5Revealed, setStep5Revealed] = useState(false);
+  const [introMessage, setIntroMessage] = useState<string>(
+    SAMPLE_HIRING_MANAGER.defaultIntroMessage,
+  );
+  const [introAction, setIntroAction] = useState<"edit" | "approved" | "not_now" | null>(null);
+  const [introStatus, setIntroStatus] = useState<"proposal" | "confirmed" | "deferred">("proposal");
+  const [closingRevealed, setClosingRevealed] = useState(false);
+
+  useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      for (const timer of timers) window.clearTimeout(timer);
+    };
+  }, []);
+
   const say = useCallback((message: NewMessage) => {
     const id = nextId.current++;
     setMessages((current) => [...current, { ...message, id } as Message]);
@@ -84,17 +160,66 @@ export function useDiscoveryDemo(source: DiscoveryDataSource) {
   const loadDna = useCallback(async () => {
     setDnaStatus("loading");
     try {
-      const loaded = await source.loadProfessionalDna();
-      setDna(loaded);
+      const [loadedDna, loadedPool] = await Promise.all([
+        source.loadProfessionalDna(),
+        source.loadOpportunityPool(),
+      ]);
+      setDna(loadedDna);
+      setPool(loadedPool);
       setDnaStatus("ready");
-      say({ role: "agent", kind: "dna_insight" });
+      setStep2Revealed(true);
     } catch {
       setDnaStatus("error");
     }
-  }, [say, source]);
+  }, [source]);
+
+  const finishConnection = useCallback(
+    (which: "github" | "linkedin") => {
+      if (which === "github") {
+        githubConnectedRef.current = true;
+        setGithubStatus("connected");
+      } else {
+        linkedinConnectedRef.current = true;
+        setLinkedinStatus("connected");
+      }
+      if (githubConnectedRef.current && linkedinConnectedRef.current) {
+        setStarted(true);
+        void loadDna();
+      }
+    },
+    [loadDna],
+  );
+
+  const connectSource = useCallback(
+    (which: "github" | "linkedin") => {
+      if (which === "github") {
+        if (githubConnectedRef.current || githubStatus === "loading") return;
+        setGithubStatus("loading");
+      } else {
+        if (linkedinConnectedRef.current || linkedinStatus === "loading") return;
+        setLinkedinStatus("loading");
+      }
+
+      const delay = source.connectDelayMs ?? 1000;
+      if (delay <= 0) {
+        finishConnection(which);
+        return;
+      }
+
+      const timer = window.setTimeout(() => {
+        finishConnection(which);
+      }, delay);
+      timersRef.current.push(timer);
+    },
+    [finishConnection, githubStatus, linkedinStatus, source.connectDelayMs],
+  );
 
   const start = useCallback(() => {
     setStarted(true);
+    githubConnectedRef.current = true;
+    linkedinConnectedRef.current = true;
+    setGithubStatus("connected");
+    setLinkedinStatus("connected");
     void loadDna();
   }, [loadDna]);
 
@@ -114,6 +239,121 @@ export function useDiscoveryDemo(source: DiscoveryDataSource) {
       else delete next[id];
       return next;
     });
+  }, []);
+
+  const latestRevision = revisions[revisions.length - 1] ?? INITIAL_GUIDED_REVISION;
+
+  const togglePreferenceChip = useCallback((chip: string) => {
+    setSelectedPreferenceChips((current) =>
+      current.includes(chip) ? current.filter((item) => item !== chip) : [...current, chip],
+    );
+  }, []);
+
+  const syncGuidedCycle = useCallback(
+    async (chips: string[], freeText: string) => {
+      const loaded = pool.length > 0 ? pool : await source.loadOpportunityPool();
+      if (pool.length === 0) setPool(loaded);
+
+      const excludeBackend = shouldExcludePureBackend(chips);
+      const includedIds = GUIDED_BASE_IN_SCOPE_IDS.filter(
+        (id) => !(excludeBackend && id === BACKEND_ROLE_ID),
+      );
+      const excluded = [
+        ...GUIDED_BASE_EXCLUDED.map((item) => ({ id: item.id, reasons: [item.reason] })),
+        ...(excludeBackend ? [{ id: BACKEND_ROLE_ID, reasons: [BACKEND_EXCLUSION_REASON] }] : []),
+      ];
+
+      let activeRevision = latestRevision;
+      if (excludeBackend && !latestRevision.criteria.excludedFamilies.includes("backend")) {
+        const change: CriteriaChange = {
+          id: "remove_family:backend",
+          kind: "remove_family",
+          value: "backend",
+          label: "Remove conventional backend engineering",
+          impact: BACKEND_EXCLUSION_REASON,
+        };
+        activeRevision = {
+          version: latestRevision.version + 1,
+          source: "candidate_confirmed",
+          criteria: applyChanges(latestRevision.criteria, [change]),
+          changes: [change],
+          candidateText:
+            [...chips, freeText.trim()].filter(Boolean).join(", ") || "Shipping AI features",
+        };
+        setRevisions((current) => [...current, activeRevision]);
+      }
+
+      const cycle: SearchCycle = {
+        id: nextId.current++,
+        kind: excludeBackend ? "refined" : "exploratory",
+        revisionVersion: activeRevision.version,
+        includedIds,
+        excluded,
+        state: "completed",
+        partialIds: [],
+      };
+      setCycles((current) => [...current, cycle]);
+      setStale(false);
+    },
+    [latestRevision, pool, source],
+  );
+
+  const submitPreferences = useCallback(() => {
+    setPreferenceSubmitted(true);
+    setStep3Revealed(true);
+    void syncGuidedCycle(selectedPreferenceChips, preferenceFreeText);
+  }, [preferenceFreeText, selectedPreferenceChips, syncGuidedCycle]);
+
+  const updateObjective = useCallback((baseTitle: string, timeframe: ObjectiveTimeframe) => {
+    setObjectiveBaseTitle(baseTitle);
+    setObjectiveTimeframe(timeframe);
+  }, []);
+
+  const confirmObjective = useCallback(
+    (customBaseTitle?: string, customTimeframe?: ObjectiveTimeframe) => {
+      if (customBaseTitle !== undefined) setObjectiveBaseTitle(customBaseTitle);
+      if (customTimeframe !== undefined) setObjectiveTimeframe(customTimeframe);
+      setObjectiveConfirmed(true);
+      setStep4Revealed(true);
+    },
+    [],
+  );
+
+  const toggleStepCompleted = useCallback((id: string) => {
+    setCompletedStepIds((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+    );
+  }, []);
+
+  const useSuggestedHeadline = useCallback(() => {
+    setLinkedinHeadline(DEFAULT_BABY_STEPS[1]?.suggestedHeadline ?? "");
+    setLinkedinHeadlineChoice("use");
+    setLinkedinHeadlineStatus("confirmed");
+  }, []);
+
+  const saveEditedHeadline = useCallback((headline: string) => {
+    const trimmed = headline.trim();
+    if (!trimmed) return;
+    setLinkedinHeadline(trimmed);
+    setLinkedinHeadlineChoice("edit");
+    setLinkedinHeadlineStatus("confirmed");
+  }, []);
+
+  const savePlanToDirection = useCallback(() => {
+    setStepsSaved(true);
+    setStep5Revealed(true);
+  }, []);
+
+  const approveIntro = useCallback(() => {
+    setIntroAction("approved");
+    setIntroStatus("confirmed");
+    setClosingRevealed(true);
+  }, []);
+
+  const deferIntro = useCallback(() => {
+    setIntroAction("not_now");
+    setIntroStatus("deferred");
+    setClosingRevealed(true);
   }, []);
 
   const runSearch = useCallback(
@@ -156,7 +396,6 @@ export function useDiscoveryDemo(source: DiscoveryDataSource) {
     [say, scenario, source],
   );
 
-  const latestRevision = revisions[revisions.length - 1] ?? INITIAL_REVISION;
   const pendingProposal =
     Object.values(proposals).find((item) => item.status === "pending") ?? null;
 
@@ -327,19 +566,41 @@ export function useDiscoveryDemo(source: DiscoveryDataSource) {
   const latestCycle = cycles[cycles.length - 1] ?? null;
   const previousCycle = cycles[cycles.length - 2] ?? null;
   const insightReviewed = reviews[INSIGHT_CAPABILITY_ID] !== undefined;
+  const excludesPureBackend =
+    preferenceSubmitted && shouldExcludePureBackend(selectedPreferenceChips);
+  const objectiveTitle = formatObjectiveTitle(objectiveBaseTitle, objectiveTimeframe);
+
+  const currentStep: GuidedStepId = !step2Revealed
+    ? "connect"
+    : !step3Revealed
+      ? "discover"
+      : !step4Revealed
+        ? "objective"
+        : !step5Revealed
+          ? "steps"
+          : "introduce";
+
+  const stepCompleted: Record<GuidedStepId, boolean> = {
+    connect: step2Revealed,
+    discover: step3Revealed,
+    objective: step4Revealed,
+    steps: step5Revealed,
+    introduce: closingRevealed,
+  };
 
   const journey = [
-    { label: "Meet the agent", done: started },
-    { label: "Discover Professional DNA", done: dnaStatus === "ready" },
-    { label: "Review a surprising direction", done: insightReviewed },
-    { label: "Run exploratory discovery", done: cycles.length > 0 },
-    { label: "Open an Opportunity X-Ray", done: xrayOpened },
-    { label: "Correct the criteria", done: revisions.length > 1 },
-    { label: "See refined discovery", done: cycles.some((cycle) => cycle.kind === "refined") },
-    { label: "Decide", done: Object.keys(decisions).length > 0 },
+    { label: "Connect work sources", done: step2Revealed },
+    { label: "Discover evidence & roles", done: step3Revealed },
+    { label: "Confirm your objective", done: step4Revealed },
+    { label: "Save your three steps", done: step5Revealed },
+    { label: "Review hiring manager intro", done: closingRevealed },
   ];
 
   return {
+    connectDelayMs: source.connectDelayMs ?? 1000,
+    githubStatus,
+    linkedinStatus,
+    connectSource,
     started,
     start,
     dna,
@@ -347,6 +608,7 @@ export function useDiscoveryDemo(source: DiscoveryDataSource) {
     loadDna,
     reviews,
     reviewCapability,
+    insightReviewed,
     directionReviews,
     reviewDirection,
     revisions,
@@ -376,8 +638,51 @@ export function useDiscoveryDemo(source: DiscoveryDataSource) {
     toggleCompare,
     selectedOpportunityId,
     openXray,
+    xrayOpened,
     selectedCapabilityId,
     setSelectedCapabilityId,
+    // 5-step guided flow
+    currentStep,
+    stepCompleted,
+    step2Revealed,
+    selectedPreferenceChips,
+    togglePreferenceChip,
+    preferenceFreeText,
+    setPreferenceFreeText,
+    preferenceSubmitted,
+    submitPreferences,
+    excludesPureBackend,
+    step3Revealed,
+    objectiveBaseTitle,
+    objectiveTimeframe,
+    objectiveTitle,
+    objectiveConfirmed,
+    updateObjective,
+    confirmObjective,
+    step4Revealed,
+    completedStepIds,
+    toggleStepCompleted,
+    draftAssistantOpen,
+    setDraftAssistantOpen,
+    caseStudyDraft,
+    setCaseStudyDraft,
+    linkedinHeadline,
+    linkedinHeadlineStatus,
+    linkedinHeadlineChoice,
+    setLinkedinHeadlineChoice,
+    useSuggestedHeadline,
+    saveEditedHeadline,
+    stepsSaved,
+    savePlanToDirection,
+    step5Revealed,
+    introMessage,
+    setIntroMessage,
+    introAction,
+    setIntroAction,
+    introStatus,
+    approveIntro,
+    deferIntro,
+    closingRevealed,
     journey,
   };
 }

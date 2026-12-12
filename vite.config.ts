@@ -12,6 +12,10 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 export default defineConfig({
   // Pre-bundle UI deps so a first visit doesn't trigger a mid-session re-optimize (duplicate React copies).
   vite: {
+    server: {
+      host: "0.0.0.0",
+      port: 3000,
+    },
     optimizeDeps: {
       include: ["@radix-ui/react-slot", "@radix-ui/react-label", "lucide-react", "framer-motion"],
     },

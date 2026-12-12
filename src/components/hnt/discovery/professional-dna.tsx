@@ -80,37 +80,51 @@ export function CapabilityReview({
     );
   }
 
-  if (review) {
-    const text = {
-      confirmed: "You confirmed this.",
-      corrected: "You corrected this. Your wording is used from now on.",
-      rejected: "You rejected this. It is no longer used as evidence for any opportunity.",
-    }[review.status];
-    return (
-      <div className="flex flex-wrap items-center gap-3" role="status">
-        <p className="text-sm font-medium text-foreground">{text}</p>
-        <Button size="sm" variant="outline" onClick={() => onReview(null)}>
-          <RotateCcw aria-hidden="true" />
-          Undo
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          variant={review?.status === "confirmed" ? "default" : "outline"}
+          onClick={() => onReview({ status: "confirmed" })}
+        >
+          <Check aria-hidden="true" />
+          Confirm
+        </Button>
+        <Button
+          size="sm"
+          variant={review?.status === "corrected" ? "default" : "outline"}
+          onClick={() => setEditing(true)}
+        >
+          <Pencil aria-hidden="true" />
+          Correct
+        </Button>
+        <Button
+          size="sm"
+          variant={review?.status === "rejected" ? "default" : "outline"}
+          onClick={() => onReview({ status: "rejected" })}
+        >
+          <X aria-hidden="true" />
+          Reject
         </Button>
       </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-wrap gap-2">
-      <Button size="sm" onClick={() => onReview({ status: "confirmed" })}>
-        <Check aria-hidden="true" />
-        Confirm
-      </Button>
-      <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
-        <Pencil aria-hidden="true" />
-        Correct
-      </Button>
-      <Button size="sm" variant="outline" onClick={() => onReview({ status: "rejected" })}>
-        <X aria-hidden="true" />
-        Reject
-      </Button>
+      {review ? (
+        <div className="flex flex-wrap items-center gap-3" role="status">
+          <p className="text-sm font-medium text-foreground">
+            {
+              {
+                confirmed: "Confirmed by you.",
+                corrected: "You corrected this. Your wording is used from now on.",
+                rejected: "Rejected — I won't use this.",
+              }[review.status]
+            }
+          </p>
+          <Button size="sm" variant="outline" onClick={() => onReview(null)}>
+            <RotateCcw aria-hidden="true" />
+            Undo
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -186,7 +200,13 @@ function CapabilityDetail({ demo, capability }: { demo: DiscoveryDemo; capabilit
   );
 }
 
-export function ProfessionalDnaView({ demo }: { demo: DiscoveryDemo }) {
+export function ProfessionalDnaView({
+  demo,
+  onOpenAssistant,
+}: {
+  demo: DiscoveryDemo;
+  onOpenAssistant?: () => void;
+}) {
   const { dna, dnaStatus } = demo;
   const detailRef = useRef<HTMLDivElement>(null);
   // On narrow screens the detail sits below the map, so bring it into view after a selection.
@@ -200,8 +220,12 @@ export function ProfessionalDnaView({ demo }: { demo: DiscoveryDemo }) {
   if (dnaStatus === "idle") {
     return (
       <StateNote
-        title="Your Professional DNA appears once discovery starts"
-        action={<Button onClick={demo.start}>Start discovering</Button>}
+        title="Your Professional DNA appears once you connect your work"
+        action={
+          <Button variant="outline" onClick={onOpenAssistant ?? demo.start}>
+            {onOpenAssistant ? "Connect sources in Assistant" : "Load sample sources"}
+          </Button>
+        }
       >
         Nothing has been read yet.
       </StateNote>
@@ -369,36 +393,25 @@ export function ProfessionalDnaView({ demo }: { demo: DiscoveryDemo }) {
                         {direction.unknown}
                       </p>
                       <div className="mt-auto flex flex-wrap items-center gap-2">
+                        <Button
+                          size="sm"
+                          variant={state === "kept" ? "default" : "outline"}
+                          onClick={() => demo.reviewDirection(direction.id, "kept")}
+                        >
+                          Keep exploring
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant={state === "rejected" ? "default" : "outline"}
+                          onClick={() => demo.reviewDirection(direction.id, "rejected")}
+                        >
+                          Not for me
+                        </Button>
                         {state ? (
-                          <>
-                            <span className="text-sm font-medium" role="status">
-                              {state === "kept" ? "You kept this open" : "Not for you"}
-                            </span>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => demo.reviewDirection(direction.id, null)}
-                            >
-                              Undo
-                            </Button>
-                          </>
-                        ) : (
-                          <>
-                            <Button
-                              size="sm"
-                              onClick={() => demo.reviewDirection(direction.id, "kept")}
-                            >
-                              Keep exploring
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => demo.reviewDirection(direction.id, "rejected")}
-                            >
-                              Not for me
-                            </Button>
-                          </>
-                        )}
+                          <span className="text-xs font-medium text-muted-foreground" role="status">
+                            {state === "kept" ? "Confirmed" : "Not for you"}
+                          </span>
+                        ) : null}
                       </div>
                     </Surface>
                   </li>

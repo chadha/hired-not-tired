@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  Check,
   CircleDashed,
   CircleHelp,
   FileCheck2,
@@ -7,6 +8,7 @@ import {
   Lightbulb,
   MessageSquareQuote,
   UserCheck,
+  X,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -18,6 +20,44 @@ import {
 
 const chip =
   "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium leading-none whitespace-nowrap";
+
+export type ProposalBadgeStatus = "proposal" | "confirmed" | "confirmed_by_you" | "rejected";
+
+const PROPOSAL_BADGE: Record<
+  ProposalBadgeStatus,
+  { label: string; className: string; icon: typeof Lightbulb }
+> = {
+  proposal: {
+    label: "Proposal",
+    className: "border-dashed border-discovery-iris bg-discovery-panel text-discovery-iris",
+    icon: Lightbulb,
+  },
+  confirmed: {
+    label: "Confirmed",
+    className: "border-discovery-lime bg-discovery-lime-soft text-discovery-lime-ink",
+    icon: Check,
+  },
+  confirmed_by_you: {
+    label: "Confirmed by you",
+    className: "border-discovery-lime bg-discovery-lime-soft text-discovery-lime-ink",
+    icon: UserCheck,
+  },
+  rejected: {
+    label: "Rejected — I won't use this",
+    className: "border-discovery-line bg-discovery-panel text-muted-foreground",
+    icon: X,
+  },
+};
+
+export function ProposalBadge({ status }: { status: ProposalBadgeStatus }) {
+  const { label, className, icon: Icon } = PROPOSAL_BADGE[status];
+  return (
+    <span className={cn(chip, className)}>
+      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
 
 const PROVENANCE: Record<Provenance, { label: string; className: string; icon: typeof Lightbulb }> =
   {
@@ -32,12 +72,12 @@ const PROVENANCE: Record<Provenance, { label: string; className: string; icon: t
       icon: MessageSquareQuote,
     },
     candidate_confirmed: {
-      label: "You confirmed",
-      className: "border-primary bg-primary text-primary-foreground",
+      label: "Confirmed by you",
+      className: "border-discovery-lime bg-discovery-lime-soft text-discovery-lime-ink",
       icon: UserCheck,
     },
     agent_hypothesis: {
-      label: "Agent hypothesis",
+      label: "Proposal",
       className: "border-dashed border-discovery-iris bg-discovery-panel text-discovery-iris",
       icon: Lightbulb,
     },
@@ -64,7 +104,7 @@ const STATUS: Record<RequirementStatus, { className: string; icon: typeof Lightb
     icon: FileCheck2,
   },
   candidate_confirmed: {
-    className: "border-primary bg-primary text-primary-foreground",
+    className: "border-discovery-lime bg-discovery-lime-soft text-discovery-lime-ink",
     icon: UserCheck,
   },
   unverified: {

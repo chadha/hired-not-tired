@@ -150,6 +150,7 @@ export interface SampleOpportunity {
 export interface DiscoveryDataSource {
   /** "prototype_sample" is the only mode that exists; a live mode needs backend contracts first. */
   readonly mode: "prototype_sample";
+  readonly connectDelayMs?: number;
   loadProfessionalDna(): Promise<ProfessionalDna>;
   loadOpportunityPool(): Promise<SampleOpportunity[]>;
 }
@@ -163,7 +164,7 @@ const ev = (
 ): EvidenceItem => ({ id, title, kind, contribution, limitation });
 
 export const SAMPLE_DNA: ProfessionalDna = {
-  candidateLabel: "Maya Lindqvist — fictional sample candidate",
+  candidateLabel: "Alex Rivera — fictional sample candidate",
   headline: "Senior backend engineer, six years, payments and internal AI tooling",
   ambitions: ["Work closer to the people who use what I build", "Stay hands-on with code"],
   clusters: [
@@ -259,7 +260,7 @@ export const SAMPLE_DNA: ProfessionalDna = {
       capabilities: [
         {
           id: "cap-product",
-          name: "Turning unclear user problems into shipped features",
+          name: "You start from the user's problem, not the technical brief",
           provenance: "agent_hypothesis",
           confidence: "none",
           reasoning:
@@ -638,7 +639,10 @@ export const INITIAL_REVISION: CriteriaRevision = {
   changes: [],
 };
 
-export function createSampleSource(delayMs = 450): DiscoveryDataSource {
+export function createSampleSource(
+  delayMs = 450,
+  connectDelayMs = delayMs === 0 ? 0 : 1000,
+): DiscoveryDataSource {
   const wait = <T>(value: T) =>
     new Promise<T>((resolve) => {
       if (delayMs <= 0) resolve(value);
@@ -646,10 +650,139 @@ export function createSampleSource(delayMs = 450): DiscoveryDataSource {
     });
   return {
     mode: "prototype_sample",
+    connectDelayMs,
     loadProfessionalDna: () => wait(SAMPLE_DNA),
     loadOpportunityPool: () => wait(SAMPLE_OPPORTUNITIES),
   };
 }
+
+export type GuidedStepId = "connect" | "discover" | "objective" | "steps" | "introduce";
+
+export const GUIDED_STEPS: readonly { id: GuidedStepId; label: string }[] = [
+  { id: "connect", label: "Connect" },
+  { id: "discover", label: "Discover" },
+  { id: "objective", label: "Objective" },
+  { id: "steps", label: "Steps" },
+  { id: "introduce", label: "Introduce" },
+];
+
+export const ROLE_PREFERENCE_CHIPS = [
+  "Talking to users",
+  "Shipping AI features",
+  "Deep backend work",
+  "Leading people",
+] as const;
+
+export type RolePreferenceChip = (typeof ROLE_PREFERENCE_CHIPS)[number];
+
+export interface ExcludedRoleSummary {
+  id: string;
+  title: string;
+  reason: string;
+  justMoved?: boolean;
+}
+
+export const GUIDED_BASE_IN_SCOPE_IDS = [
+  "opp-ai-product",
+  "opp-applied",
+  "opp-architect",
+  "opp-backend",
+] as const;
+
+export const GUIDED_BASE_EXCLUDED: readonly ExcludedRoleSummary[] = [
+  {
+    id: "opp-staff-platform",
+    title: "Staff Platform Engineer",
+    reason: "level above what your evidence shows today",
+  },
+  {
+    id: "opp-principal",
+    title: "Senior Infrastructure Engineer",
+    reason: "no product or user contact",
+  },
+];
+
+export const BACKEND_ROLE_ID = "opp-backend";
+export const BACKEND_EXCLUSION_REASON = "You asked for less pure backend";
+
+export function shouldExcludePureBackend(selectedChips: readonly string[]): boolean {
+  return (
+    selectedChips.includes("Shipping AI features") && !selectedChips.includes("Deep backend work")
+  );
+}
+
+export type ObjectiveTimeframe = 3 | 6 | 12;
+
+export const OBJECTIVE_TIMEFRAMES: readonly ObjectiveTimeframe[] = [3, 6, 12];
+
+export const DEFAULT_OBJECTIVE = {
+  baseTitle: "Senior AI Product Engineer at a B2B SaaS company",
+  timeframeMonths: 6 as ObjectiveTimeframe,
+  whyFits: [
+    "You interview users before building (support-answer assistant)",
+    "You frame technical work by customer impact (ledger migration)",
+    "You asked for more AI feature work",
+  ],
+  gap: "Your work shows product thinking, but nothing public proves it yet.",
+} as const;
+
+export function formatObjectiveTitle(
+  baseTitle: string,
+  timeframeMonths: ObjectiveTimeframe,
+): string {
+  const cleaned = baseTitle.replace(/\s*—\s*within\s+\d+\s+months\s*$/i, "").trim();
+  return `${cleaned || DEFAULT_OBJECTIVE.baseTitle} — within ${timeframeMonths} months`;
+}
+
+export interface BabyStepItem {
+  id: string;
+  timing: string;
+  description: string;
+  proves: string;
+  suggestedHeadline?: string;
+  sampleDraft?: string;
+}
+
+export const DEFAULT_BABY_STEPS: readonly BabyStepItem[] = [
+  {
+    id: "step-case-study",
+    timing: "THIS WEEK · ~2 hours",
+    description:
+      "Write a one-page case study of the support-answer assistant: the problem, the five interviews, your decision, the result.",
+    proves: "You do product discovery, not just backend.",
+    sampleDraft: [
+      "1. The problem: Support agents spent minutes searching scattered docs during live tickets.",
+      "2. The five interviews: Talked to five agents before writing code — learned they needed verifiable citations, not long generated paragraphs.",
+      "3. My decision: Scoped a retrieval-first assistant with inline source links and a lightweight evaluation set instead of an open-ended chatbot.",
+      "4. The result: Agents adopted the draft citations directly in replies, cutting lookup friction while keeping human review in control.",
+    ].join("\n\n"),
+  },
+  {
+    id: "step-linkedin",
+    timing: "NEXT WEEK · ~20 minutes",
+    description: "Update your LinkedIn headline.",
+    suggestedHeadline: "Backend engineer who turns unclear user problems into shipped AI features",
+    proves: "Recruiters searching for AI product engineers can find you.",
+  },
+  {
+    id: "step-github",
+    timing: "THIS MONTH · ~1 weekend",
+    description:
+      "Ship one small AI feature publicly on GitHub, with a README written for users, not engineers.",
+    proves: "You can ship AI product work end to end.",
+  },
+];
+
+export const SAMPLE_HIRING_MANAGER = {
+  name: "Maya Lindqvist",
+  role: "Head of AI Product, Brightledger (fictional company)",
+  whyMatched: [
+    "Her team is hiring a Senior AI Product Engineer",
+    "The role asks for user discovery — your support-assistant interviews show exactly that",
+  ],
+  defaultIntroMessage:
+    "Hi Maya, I'm a backend engineer moving into AI product work. Before building our support-answer assistant, I interviewed five support agents to understand the real problem — I've written it up as a short case study. I saw your team is hiring a Senior AI Product Engineer and would love 15 minutes to learn what you're looking for. Thanks!",
+} as const;
 
 export function allCapabilities(dna: ProfessionalDna): Capability[] {
   return dna.clusters.flatMap((cluster) => cluster.capabilities);

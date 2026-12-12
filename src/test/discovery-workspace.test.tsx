@@ -11,91 +11,153 @@ function Harness() {
 }
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
-const TEXT =
-  "I don't want Staff roles or conventional backend. I want Senior AI product engineering.";
 
-async function reachFirstSearch() {
+async function connectBothSources() {
   render(<Harness />);
-  click("Start discovering");
-  fireEvent.click(await screen.findByRole("button", { name: "Run exploratory discovery" }));
-  await screen.findByText(/This is the moment to correct me/);
+  click(/Connect GitHub/i);
+  click(/Connect LinkedIn/i);
+  await screen.findByText("You start from the user's problem, not the technical brief");
 }
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("discovery workspace prototype", () => {
-  it("changes nothing until the candidate answers the question and confirms", async () => {
+describe("discovery workspace 5-step guided flow", () => {
+  it("walks through all 5 steps with fictional sample data and zero network calls", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    await reachFirstSearch();
 
-    fireEvent.change(screen.getByLabelText("Correct the agent in your own words"), {
-      target: { value: TEXT },
-    });
-    click("Send correction");
+    render(<Harness />);
 
-    const confirm = screen.getByRole("button", { name: "Confirm and run refined discovery" });
-    expect(confirm).toBeDisabled();
-    expect(screen.getAllByText(/Revision 1 · agent's exploratory reading/).length).toBeGreaterThan(
-      0,
-    );
+    // Slim progress bar shows all 5 steps with Connect active
+    const progressNav = screen.getByRole("navigation", { name: "Guided discovery progress" });
+    for (const label of ["Connect", "Discover", "Objective", "Steps", "Introduce"]) {
+      expect(within(progressNav).getByText(label)).toBeInTheDocument();
+    }
+    expect(within(progressNav).getByText("Connect").closest("[aria-current='step']")).toBeTruthy();
 
-    click("Keep Principal as an alternative");
-    expect(confirm).toBeEnabled();
-    fireEvent.click(confirm);
+    // Step 1 — Connect
+    click(/Connect GitHub/i);
+    expect(screen.getByText("GitHub connected — 14 repositories read")).toBeInTheDocument();
+    click(/Connect LinkedIn/i);
+    expect(screen.getByText("LinkedIn connected — profile and 6 roles read")).toBeInTheDocument();
 
-    await screen.findByText(/I searched again using criteria revision 2/);
-    expect(screen.getAllByText(/Revision 2 · confirmed by you/).length).toBeGreaterThan(0);
+    // Step 2 — Discover
+    await screen.findByText(/I've read your work\. Most of it is backend/);
+    expect(
+      screen.getByText("You start from the user's problem, not the technical brief"),
+    ).toBeInTheDocument();
+    click("Confirm");
+    expect(screen.getByText("Confirmed by you")).toBeInTheDocument();
+
+    // Role preferences: Shipping AI features (without Deep backend work) excludes pure backend
+    expect(screen.getByText("What do you want more of in your next role?")).toBeInTheDocument();
+    click("Shipping AI features");
+    click("Continue");
+
+    expect(
+      screen.getByText("Sample search — no real job sites were contacted"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Sample pool 6 · In scope 3 · Out of scope 3")).toBeInTheDocument();
+    expect(screen.getByText(/You asked for less pure backend/)).toBeInTheDocument();
+
+    // Step 3 — Objective
+    expect(
+      screen.getByText("Senior AI Product Engineer at a B2B SaaS company — within 6 months"),
+    ).toBeInTheDocument();
+    click("Confirm objective");
+
+    // Step 4 — Baby Steps
+    expect(screen.getByText(/Three small steps close that gap/)).toBeInTheDocument();
+    click("Draft it with me");
+    expect(screen.getByLabelText("Support-answer assistant case study draft")).toBeInTheDocument();
+    click("Use this");
+    click("Save plan to My Direction");
+
+    // Step 5 — Introduce
+    expect(screen.getByText("Maya Lindqvist")).toBeInTheDocument();
+    expect(screen.getByText("Fictional sample person")).toBeInTheDocument();
+    click("Approve and send");
+    expect(
+      screen.getAllByText(
+        "Prototype: nothing was sent. In the real product, this sends only after your approval.",
+      ).length,
+    ).toBeGreaterThan(0);
+
+    // Closing message + Open My Direction
     expect(
       screen.getByText(
-        /No longer included: Senior Backend Engineer, Payments Platform; Staff AI Platform Engineer/,
+        /You're set\. Your objective, three steps and your intro are saved in My Direction/,
       ),
     ).toBeInTheDocument();
+    click("Open My Direction");
+    expect(
+      screen.getByRole("heading", { name: "Your objective, steps and criteria" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Senior AI Product Engineer at a B2B SaaS company — within 6 months"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Maya Lindqvist")).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("leaves criteria unchanged when a proposal is discarded or not understood", async () => {
-    await reachFirstSearch();
-    const box = screen.getByLabelText("Correct the agent in your own words");
+  it("supports Correct and Reject on the Step 2 hypothesis and collapsed exclusion reasons", async () => {
+    await connectBothSources();
 
-    fireEvent.change(box, { target: { value: "Make it nicer" } });
-    click("Send correction");
-    expect(screen.getByText(/I couldn't turn that into a criteria change/)).toBeInTheDocument();
+    click("Correct");
+    const input = screen.getByLabelText("How would you describe it?");
+    fireEvent.change(input, { target: { value: "I interview users before designing APIs" } });
+    click("Save my wording");
+    expect(screen.getByText("I interview users before designing APIs")).toBeInTheDocument();
 
-    fireEvent.change(box, { target: { value: "I don't want Staff or Principal." } });
-    click("Send correction");
-    click("Discard");
-    expect(screen.getByText("Discarded. Your criteria are unchanged.")).toBeInTheDocument();
-    expect(screen.queryByText(/Revision 2/)).not.toBeInTheDocument();
+    // Pick Deep backend work too so Senior Backend Engineer stays in scope (4 in scope / 2 out of scope)
+    click("Shipping AI features");
+    click("Deep backend work");
+    click("Continue");
+
+    expect(screen.getByText("Sample pool 6 · In scope 4 · Out of scope 2")).toBeInTheDocument();
+    expect(
+      screen.queryByText(/level above what your evidence shows today/),
+    ).not.toBeInTheDocument();
+    click("Why 2 were excluded");
+    expect(screen.getByText(/level above what your evidence shows today/)).toBeInTheDocument();
+    expect(screen.getByText(/no product or user contact/)).toBeInTheDocument();
   });
 
-  it("keeps earlier results after a failed refined search and recovers on retry", async () => {
-    await reachFirstSearch();
-    fireEvent.change(screen.getAllByLabelText("Next search returns")[0]!, {
-      target: { value: "error_once" },
-    });
-    fireEvent.change(screen.getByLabelText("Correct the agent in your own words"), {
-      target: { value: "I don't want Staff or Principal." },
-    });
-    click("Send correction");
-    click("Confirm and run refined discovery");
+  it("lets the user edit the Objective title and timeframe", async () => {
+    await connectBothSources();
+    click("Reject");
+    expect(screen.getByText("Rejected — I won't use this")).toBeInTheDocument();
 
-    expect(await screen.findByText("The search did not complete")).toBeInTheDocument();
-    expect(screen.getByText(/Your earlier results are kept/)).toBeInTheDocument();
-    click("Try again");
-    await screen.findByText(/I searched again using criteria revision 2/);
-    expect(screen.queryByText("The search did not complete")).not.toBeInTheDocument();
+    click("Talking to users");
+    click("Continue");
+
+    click("Change it");
+    fireEvent.change(screen.getByLabelText("Objective title"), {
+      target: { value: "Founding AI Engineer at a fintech startup" },
+    });
+    fireEvent.change(screen.getByLabelText("Timeframe"), {
+      target: { value: "12" },
+    });
+    click("Save and confirm objective");
+
+    expect(
+      screen.getByText("Founding AI Engineer at a fintech startup — within 12 months"),
+    ).toBeInTheDocument();
   });
 
-  it("maps requirements to evidence and reacts to a rejected capability", async () => {
-    await reachFirstSearch();
+  it("maps requirements to evidence in Opportunity X-Ray and reacts to a rejected hypothesis", async () => {
+    await connectBothSources();
+    click("Reject");
+    click("Talking to users");
+    click("Continue");
+
     click("Review opportunities and open an X-Ray");
     click("Open X-Ray for Senior AI Product Engineer");
 
     const requirement = screen
       .getByText("Work directly with users to shape what gets built")
       .closest("li")!;
-    expect(within(requirement).getByText("Unverified")).toBeInTheDocument();
+    expect(within(requirement).getByText("No evidence yet")).toBeInTheDocument();
     for (const title of [
       "Role alignment",
       "Evidence alignment",
@@ -104,13 +166,5 @@ describe("discovery workspace prototype", () => {
     ]) {
       expect(screen.getByText(title)).toBeInTheDocument();
     }
-
-    fireEvent.click(screen.getAllByRole("button", { name: "Professional DNA" })[0]!);
-    click("Reject");
-    fireEvent.click(screen.getAllByRole("button", { name: "Opportunity X-Ray" })[0]!);
-    const updated = screen
-      .getByText("Work directly with users to shape what gets built")
-      .closest("li")!;
-    expect(within(updated).getByText("No evidence yet")).toBeInTheDocument();
   });
 });

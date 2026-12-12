@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Check,
   Compass,
@@ -18,10 +18,14 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { Toaster } from "@/components/ui/sonner";
 import { LogoMark } from "@/components/hnt/brand";
 import { cn } from "@/lib/utils";
 import {
+  DEFAULT_BABY_STEPS,
+  DEFAULT_OBJECTIVE,
   FAMILY_LABEL,
+  SAMPLE_HIRING_MANAGER,
   SENIORITY_LABEL,
   WORK_MODE_LABEL,
   createSampleSource,
@@ -30,7 +34,7 @@ import {
 } from "@/lib/discovery-prototype";
 import { ConversationView } from "./conversation";
 import { OpportunitiesView } from "./opportunity-xray";
-import { Eyebrow, SampleBadge, Surface } from "./primitives";
+import { Eyebrow, ProposalBadge, SampleBadge, Surface } from "./primitives";
 import { ProfessionalDnaView } from "./professional-dna";
 import { useDiscoveryDemo, type DiscoveryDemo, type Scenario } from "./use-discovery-demo";
 
@@ -171,38 +175,162 @@ function ContextPanel({ demo, onReset }: { demo: DiscoveryDemo; onReset: () => v
   );
 }
 
-function DirectionView({ demo }: { demo: DiscoveryDemo }) {
+function DirectionView({
+  demo,
+  onOpenAssistant,
+}: {
+  demo: DiscoveryDemo;
+  onOpenAssistant: () => void;
+}) {
+  const hasSavedPlan = demo.objectiveConfirmed || demo.stepsSaved || demo.closingRevealed;
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <header className="space-y-3">
         <Eyebrow>My Direction</Eyebrow>
-        <h2 className="text-3xl text-balance">Your criteria, and how they changed</h2>
+        <h2 className="text-3xl text-balance">Your objective, steps and criteria</h2>
         <p className="leading-7 text-muted-foreground">
-          Only you can change confirmed criteria. Every revision is kept.
+          Only you confirm your objective, action plan and criteria. Everything here stays under
+          your control.
         </p>
-        <SampleBadge>Kept for this session only — nothing is saved</SampleBadge>
+        <SampleBadge>Kept for this session only — prototype sample data</SampleBadge>
       </header>
-      <ol className="space-y-4">
-        {[...demo.revisions].reverse().map((revision) => (
-          <li key={revision.version}>
-            <Surface className="space-y-3">
-              <CriteriaSummary revision={revision} />
-              {revision.candidateText ? (
-                <blockquote className="border-l-2 border-discovery-iris pl-3 text-sm leading-6 text-muted-foreground">
-                  You said: “{revision.candidateText}”
-                </blockquote>
-              ) : null}
-              {revision.changes.length > 0 ? (
-                <ul className="list-disc space-y-1 pl-5 text-sm leading-6">
-                  {revision.changes.map((item) => (
-                    <li key={item.id}>{item.label}</li>
-                  ))}
-                </ul>
-              ) : null}
-            </Surface>
-          </li>
-        ))}
-      </ol>
+
+      {!hasSavedPlan ? (
+        <Surface className="space-y-3">
+          <p className="font-semibold text-foreground">No objective or plan saved yet</p>
+          <p className="text-sm leading-6 text-muted-foreground">
+            Walk through the guided flow in Discovery Assistant to confirm your objective, save your
+            three steps and review your hiring manager intro.
+          </p>
+          <Button size="sm" variant="outline" onClick={onOpenAssistant}>
+            Open Discovery Assistant
+          </Button>
+        </Surface>
+      ) : null}
+
+      {demo.objectiveConfirmed ? (
+        <Surface className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <ProposalBadge status="confirmed" />
+            <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              Objective
+            </span>
+          </div>
+          <h3 className="font-display text-xl text-foreground">{demo.objectiveTitle}</h3>
+          <ul className="list-disc space-y-1 pl-5 text-sm leading-6 text-muted-foreground">
+            {DEFAULT_OBJECTIVE.whyFits.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p className="rounded-lg border border-discovery-amber-ink/30 bg-discovery-amber-soft/60 px-3 py-2 text-sm leading-6">
+            <span className="font-semibold text-discovery-amber-ink">The gap: </span>
+            {DEFAULT_OBJECTIVE.gap}
+          </p>
+        </Surface>
+      ) : null}
+
+      {demo.stepsSaved ? (
+        <Surface className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <ProposalBadge status="confirmed" />
+            <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              Three steps
+            </span>
+          </div>
+          <ol className="space-y-3">
+            {DEFAULT_BABY_STEPS.map((step, index) => {
+              const checked = demo.completedStepIds.includes(step.id);
+              const checkboxId = `direction-step-${step.id}`;
+              return (
+                <li
+                  key={step.id}
+                  className="flex items-start gap-3 rounded-xl border border-discovery-line bg-background p-3.5"
+                >
+                  <input
+                    id={checkboxId}
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => demo.toggleStepCompleted(step.id)}
+                    className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-(--discovery-lime)"
+                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="text-xs font-semibold tracking-wide text-discovery-lime-ink tabular-nums">
+                      {index + 1}. {step.timing}
+                    </p>
+                    <label
+                      htmlFor={checkboxId}
+                      className={cn(
+                        "block cursor-pointer text-sm leading-6 font-medium text-foreground",
+                        checked && "line-through opacity-70",
+                      )}
+                    >
+                      {step.description}
+                    </label>
+                    {step.id === "step-linkedin" ? (
+                      <p className="text-xs italic text-muted-foreground">
+                        Headline: &ldquo;{demo.linkedinHeadline}&rdquo;
+                      </p>
+                    ) : null}
+                    <p className="text-xs text-muted-foreground">
+                      <span className="font-semibold text-foreground">What this proves: </span>
+                      {step.proves}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </Surface>
+      ) : null}
+
+      {demo.closingRevealed ? (
+        <Surface className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <ProposalBadge status={demo.introStatus === "confirmed" ? "confirmed" : "proposal"} />
+            <SampleBadge>Fictional sample person</SampleBadge>
+          </div>
+          <div>
+            <h3 className="font-display text-lg text-foreground">{SAMPLE_HIRING_MANAGER.name}</h3>
+            <p className="text-sm text-muted-foreground">{SAMPLE_HIRING_MANAGER.role}</p>
+          </div>
+          <p className="rounded-xl border border-discovery-line bg-background p-3.5 text-sm leading-6 text-foreground">
+            {demo.introMessage}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {demo.introStatus === "confirmed"
+              ? "Approved in prototype — nothing was sent."
+              : "Saved for later — nothing was sent."}
+          </p>
+        </Surface>
+      ) : null}
+
+      <section aria-labelledby="direction-criteria-heading" className="space-y-3">
+        <h3 id="direction-criteria-heading" className="text-xl">
+          Criteria history
+        </h3>
+        <ol className="space-y-4">
+          {[...demo.revisions].reverse().map((revision) => (
+            <li key={revision.version}>
+              <Surface className="space-y-3">
+                <CriteriaSummary revision={revision} />
+                {revision.candidateText ? (
+                  <blockquote className="border-l-2 border-discovery-iris pl-3 text-sm leading-6 text-muted-foreground">
+                    You said: “{revision.candidateText}”
+                  </blockquote>
+                ) : null}
+                {revision.changes.length > 0 ? (
+                  <ul className="list-disc space-y-1 pl-5 text-sm leading-6">
+                    {revision.changes.map((item) => (
+                      <li key={item.id}>{item.label}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </Surface>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 }
@@ -296,11 +424,15 @@ function WorkspaceBody({
 
         <main className="px-4 py-6 sm:px-8 sm:py-10">
           {view === "assistant" ? <ConversationView demo={demo} onNavigate={onViewChange} /> : null}
-          {view === "dna" ? <ProfessionalDnaView demo={demo} /> : null}
+          {view === "dna" ? (
+            <ProfessionalDnaView demo={demo} onOpenAssistant={() => onViewChange("assistant")} />
+          ) : null}
           {view === "opportunities" ? (
             <OpportunitiesView demo={demo} onOpenAssistant={() => onViewChange("assistant")} />
           ) : null}
-          {view === "direction" ? <DirectionView demo={demo} /> : null}
+          {view === "direction" ? (
+            <DirectionView demo={demo} onOpenAssistant={() => onViewChange("assistant")} />
+          ) : null}
         </main>
       </div>
 
@@ -312,7 +444,31 @@ function WorkspaceBody({
           <ContextPanel demo={demo} onReset={onReset} />
         </div>
       </aside>
+
+      <ClientToaster />
     </div>
+  );
+}
+
+function ClientToaster() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  if (!mounted) return null;
+  return (
+    <Toaster
+      position="bottom-right"
+      dir="ltr"
+      theme="dark"
+      className="discovery-theme"
+      toastOptions={{
+        classNames: {
+          toast:
+            "discovery-theme border border-discovery-line bg-discovery-panel text-foreground shadow-soft",
+        },
+      }}
+    />
   );
 }
 

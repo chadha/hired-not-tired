@@ -192,8 +192,14 @@ function Index() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-6">
         <Logo />
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <EngineBadge />
+          <Link
+            to="/discover"
+            className="text-sm font-medium text-muted-foreground hover:text-foreground"
+          >
+            Discover
+          </Link>
           <Link
             to="/pricing"
             className="text-sm font-medium text-muted-foreground hover:text-foreground"
@@ -206,12 +212,7 @@ function Index() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-5 pb-20 pt-12 sm:pt-24">
-        <motion.div
-          className="max-w-3xl"
-          variants={heroVariants}
-          initial={reduceMotion ? false : "hidden"}
-          animate="visible"
-        >
+        <motion.div className="max-w-3xl" variants={heroVariants} initial={false} animate="visible">
           <h1 className="max-w-3xl text-5xl font-bold leading-[1.04] sm:text-7xl">
             You are more than your CV.
           </h1>
@@ -250,7 +251,7 @@ function Index() {
           aria-label="What you can do"
           className="mt-20 grid gap-4 md:grid-cols-3"
           variants={featureListVariants}
-          initial={reduceMotion ? false : "hidden"}
+          initial={false}
           {...(reduceMotion ? {} : { whileInView: "visible" })}
           viewport={{ once: true, amount: 0.2 }}
         >

@@ -27,20 +27,33 @@ export function LogoMark({
         strokeLinecap="round"
         fill="none"
       />
-      <motion.g
-        initial={false}
-        animate={{ y: hovered && !reduceMotion ? -6 : 0 }}
-        transition={{ type: "spring", stiffness: 300, damping: 15 }}
-      >
-        <path
-          d="M62 72 V26 M50 37 L62 25 L74 37"
-          stroke="#E4572E"
-          strokeWidth="10"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill="none"
-        />
-      </motion.g>
+      {reduceMotion ? (
+        <g>
+          <path
+            d="M62 72 V26 M50 37 L62 25 L74 37"
+            stroke="#E4572E"
+            strokeWidth="10"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+        </g>
+      ) : (
+        <motion.g
+          initial={false}
+          animate={{ y: hovered ? -6 : 0 }}
+          transition={{ type: "spring", stiffness: 300, damping: 15 }}
+        >
+          <path
+            d="M62 72 V26 M50 37 L62 25 L74 37"
+            stroke="#E4572E"
+            strokeWidth="10"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
+          />
+        </motion.g>
+      )}
     </svg>
   );
 }
