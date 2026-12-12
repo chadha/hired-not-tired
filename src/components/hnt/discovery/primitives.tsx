@@ -23,12 +23,12 @@ const PROVENANCE: Record<Provenance, { label: string; className: string; icon: t
   {
     source_observed: {
       label: "Source observed",
-      className: "border-discovery-mint bg-discovery-mint-soft text-discovery-mint-ink",
+      className: "border-discovery-lime bg-discovery-lime-soft text-discovery-lime-ink",
       icon: FileCheck2,
     },
     candidate_stated: {
       label: "You stated",
-      className: "border-discovery-indigo/30 bg-discovery-indigo-soft text-discovery-indigo",
+      className: "border-discovery-iris/30 bg-discovery-iris-soft text-discovery-iris",
       icon: MessageSquareQuote,
     },
     candidate_confirmed: {
@@ -38,7 +38,7 @@ const PROVENANCE: Record<Provenance, { label: string; className: string; icon: t
     },
     agent_hypothesis: {
       label: "Agent hypothesis",
-      className: "border-dashed border-discovery-indigo bg-discovery-paper text-discovery-indigo",
+      className: "border-dashed border-discovery-iris bg-discovery-panel text-discovery-iris",
       icon: Lightbulb,
     },
     unknown: {
@@ -60,7 +60,7 @@ export function ProvenanceChip({ provenance }: { provenance: Provenance }) {
 
 const STATUS: Record<RequirementStatus, { className: string; icon: typeof Lightbulb }> = {
   supported: {
-    className: "border-discovery-mint bg-discovery-mint-soft text-discovery-mint-ink",
+    className: "border-discovery-lime bg-discovery-lime-soft text-discovery-lime-ink",
     icon: FileCheck2,
   },
   candidate_confirmed: {
@@ -68,7 +68,7 @@ const STATUS: Record<RequirementStatus, { className: string; icon: typeof Lightb
     icon: UserCheck,
   },
   unverified: {
-    className: "border-dashed border-discovery-indigo bg-discovery-paper text-discovery-indigo",
+    className: "border-dashed border-discovery-iris bg-discovery-panel text-discovery-iris",
     icon: CircleDashed,
   },
   insufficient_evidence: {
@@ -104,7 +104,7 @@ export function SampleBadge({ children = "Prototype sample data" }: { children?:
 export function Surface({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <div
-      className={cn("rounded-2xl border border-discovery-line bg-discovery-paper p-5", className)}
+      className={cn("rounded-2xl border border-discovery-line bg-discovery-panel p-5", className)}
     >
       {children}
     </div>
@@ -113,7 +113,8 @@ export function Surface({ className, children }: { className?: string; children:
 
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="text-xs font-semibold tracking-[0.14em] text-discovery-indigo uppercase">
+    <p className="flex items-center gap-3 text-xs font-semibold tracking-[0.18em] text-discovery-lime uppercase">
+      <span className="h-px w-6 shrink-0 bg-discovery-lime" aria-hidden="true" />
       {children}
     </p>
   );
@@ -137,7 +138,7 @@ export function StateNote({
         "rounded-2xl border p-5",
         tone === "warning"
           ? "border-discovery-amber-ink/30 bg-discovery-amber-soft"
-          : "border-dashed border-discovery-line bg-discovery-paper",
+          : "border-dashed border-discovery-line bg-discovery-panel",
       )}
     >
       <p className="font-semibold text-foreground">{title}</p>
