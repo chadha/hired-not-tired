@@ -61,14 +61,14 @@
   --color-maintenance-muted: var(--maintenance-muted);
   --color-maintenance-coral: var(--maintenance-coral);
   --color-maintenance-lime: var(--maintenance-lime);
-  --color-discovery-ivory: var(--discovery-ivory);
-  --color-discovery-paper: var(--discovery-paper);
+  --color-discovery-night: var(--discovery-night);
+  --color-discovery-panel: var(--discovery-panel);
   --color-discovery-line: var(--discovery-line);
-  --color-discovery-indigo: var(--discovery-indigo);
-  --color-discovery-indigo-soft: var(--discovery-indigo-soft);
-  --color-discovery-mint: var(--discovery-mint);
-  --color-discovery-mint-soft: var(--discovery-mint-soft);
-  --color-discovery-mint-ink: var(--discovery-mint-ink);
+  --color-discovery-iris: var(--discovery-iris);
+  --color-discovery-iris-soft: var(--discovery-iris-soft);
+  --color-discovery-lime: var(--discovery-lime);
+  --color-discovery-lime-soft: var(--discovery-lime-soft);
+  --color-discovery-lime-ink: var(--discovery-lime-ink);
   --color-discovery-amber-soft: var(--discovery-amber-soft);
   --color-discovery-amber-ink: var(--discovery-amber-ink);
   --font-display: "Space Grotesk", sans-serif;
@@ -103,16 +103,18 @@
   --maintenance-muted: oklch(0.79 0.025 264);
   --maintenance-coral: oklch(0.75 0.205 32);
   --maintenance-lime: oklch(0.91 0.19 124);
-  --discovery-ivory: oklch(0.972 0.013 85);
-  --discovery-paper: oklch(0.993 0.005 85);
-  --discovery-line: oklch(0.895 0.016 85);
-  --discovery-indigo: oklch(0.43 0.16 277);
-  --discovery-indigo-soft: oklch(0.945 0.03 277);
-  --discovery-mint: oklch(0.7 0.115 172);
-  --discovery-mint-soft: oklch(0.948 0.04 172);
-  --discovery-mint-ink: oklch(0.36 0.075 172);
-  --discovery-amber-soft: oklch(0.95 0.05 85);
-  --discovery-amber-ink: oklch(0.42 0.09 70);
+  /* Career Discovery workspace: the live site's midnight, coral and lime, as product UI. */
+  --discovery-night: var(--maintenance-background);
+  --discovery-panel: oklch(0.205 0.05 264);
+  --discovery-raised: oklch(0.265 0.054 264);
+  --discovery-line: oklch(0.33 0.048 264);
+  --discovery-iris: oklch(0.86 0.065 268);
+  --discovery-iris-soft: oklch(0.285 0.07 268);
+  --discovery-lime: var(--maintenance-lime);
+  --discovery-lime-soft: oklch(0.29 0.07 128);
+  --discovery-lime-ink: var(--maintenance-lime);
+  --discovery-amber-soft: oklch(0.3 0.06 80);
+  --discovery-amber-ink: oklch(0.88 0.13 85);
   --background: var(--brand-on-dark);
   --foreground: var(--brand-navy);
   --card: var(--brand-mist);
@@ -198,6 +200,54 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* Scoped theme: semantic tokens take the live site's dark palette inside the workspace only. */
+.discovery-theme {
+  color-scheme: dark;
+  --background: var(--discovery-night);
+  --foreground: var(--maintenance-foreground);
+  --card: var(--discovery-panel);
+  --card-foreground: var(--maintenance-foreground);
+  --popover: var(--discovery-panel);
+  --popover-foreground: var(--maintenance-foreground);
+  --primary: var(--maintenance-coral);
+  --primary-foreground: var(--maintenance-background);
+  --secondary: var(--discovery-raised);
+  --secondary-foreground: var(--maintenance-foreground);
+  --muted: var(--discovery-raised);
+  --muted-foreground: var(--maintenance-muted);
+  --accent: var(--discovery-raised);
+  --accent-foreground: var(--maintenance-foreground);
+  --border: var(--discovery-line);
+  --input: oklch(0.42 0.045 264);
+  --ring: var(--maintenance-lime);
+  --shadow-soft: 0 1px 2px oklch(0.1 0.04 264 / 0.4), 0 10px 28px -14px oklch(0.08 0.04 264 / 0.7);
+  color: var(--maintenance-foreground);
+}
+
+.discovery-theme :focus-visible {
+  outline-color: var(--maintenance-lime);
+}
+
+.discovery-shell {
+  background:
+    radial-gradient(
+      circle at 88% 12%,
+      color-mix(in oklab, var(--maintenance-coral) 10%, transparent),
+      transparent 34rem
+    ),
+    radial-gradient(
+      circle at 6% 92%,
+      color-mix(in oklab, var(--maintenance-lime) 5%, transparent),
+      transparent 28rem
+    ),
+    var(--discovery-night);
+  background-attachment: fixed;
+}
+
+:root:has(.discovery-shell) {
+  background-color: var(--discovery-night);
 }
 
 @utility animate-rise {

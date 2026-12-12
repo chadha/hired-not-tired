@@ -103,7 +103,7 @@ function ContextPanel({ demo, onReset }: { demo: DiscoveryDemo; onReset: () => v
                 className={cn(
                   "mt-0.5 flex h-5 w-5 items-center justify-center rounded-full border text-[0.625rem] font-semibold tabular-nums",
                   step.done
-                    ? "border-discovery-mint bg-discovery-mint-soft text-discovery-mint-ink"
+                    ? "border-discovery-lime bg-discovery-lime-soft text-discovery-lime-ink"
                     : "border-discovery-line text-muted-foreground",
                 )}
               >
@@ -116,7 +116,7 @@ function ContextPanel({ demo, onReset }: { demo: DiscoveryDemo; onReset: () => v
                 </span>
                 {!step.done && index === nextIndex ? (
                   <span
-                    className="ml-2 text-xs font-semibold text-discovery-indigo"
+                    className="ml-2 text-xs font-semibold text-discovery-iris"
                     aria-hidden="true"
                   >
                     Next
@@ -188,7 +188,7 @@ function DirectionView({ demo }: { demo: DiscoveryDemo }) {
             <Surface className="space-y-3">
               <CriteriaSummary revision={revision} />
               {revision.candidateText ? (
-                <blockquote className="border-l-2 border-discovery-indigo pl-3 text-sm leading-6 text-muted-foreground">
+                <blockquote className="border-l-2 border-discovery-iris pl-3 text-sm leading-6 text-muted-foreground">
                   You said: “{revision.candidateText}”
                 </blockquote>
               ) : null}
@@ -233,7 +233,7 @@ function WorkspaceBody({
             "flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition-colors",
             view === target
               ? "bg-primary text-primary-foreground"
-              : "text-foreground hover:bg-discovery-indigo-soft",
+              : "text-foreground hover:bg-discovery-iris-soft",
           )}
         >
           <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -245,15 +245,15 @@ function WorkspaceBody({
 
   const brand = (
     <div className="flex min-w-0 items-center gap-2.5">
-      <LogoMark className="h-9 w-9" />
+      <LogoMark variant="dark" reduceMotion className="h-9 w-9" />
       <span className="truncate font-display text-sm tracking-[0.06em] uppercase">
-        Hired <span className="text-brand-not">Not</span> Tired
+        Hired <span className="text-brand-not-dark">Not</span> Tired
       </span>
     </div>
   );
 
   return (
-    <div className="min-h-dvh bg-discovery-ivory text-foreground lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_20rem]">
+    <div className="discovery-theme discovery-shell min-h-dvh text-foreground lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_20rem]">
       <aside className="hidden border-r border-discovery-line p-5 lg:flex lg:flex-col lg:gap-6">
         {brand}
         <SampleBadge>Prototype · sample data</SampleBadge>
@@ -264,7 +264,7 @@ function WorkspaceBody({
       </aside>
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-10 space-y-3 border-b border-discovery-line bg-discovery-ivory/95 px-4 py-3 backdrop-blur-sm lg:hidden">
+        <header className="sticky top-0 z-10 space-y-3 border-b border-discovery-line bg-discovery-night/90 px-4 py-3 backdrop-blur-sm lg:hidden">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             {brand}
             <SampleBadge>Prototype</SampleBadge>
@@ -280,7 +280,7 @@ function WorkspaceBody({
                 Journey and criteria
               </Button>
             </SheetTrigger>
-            <SheetContent className="w-[min(100vw,24rem)] overflow-y-auto bg-discovery-paper">
+            <SheetContent className="discovery-theme w-[min(100vw,24rem)] overflow-y-auto bg-discovery-panel">
               <SheetHeader>
                 <SheetTitle>Journey and criteria</SheetTitle>
                 <SheetDescription>
@@ -306,7 +306,7 @@ function WorkspaceBody({
 
       <aside
         aria-label="Journey and criteria"
-        className="hidden border-l border-discovery-line bg-discovery-paper p-5 xl:block"
+        className="hidden border-l border-discovery-line bg-discovery-panel/60 p-5 xl:block"
       >
         <div className="sticky top-5">
           <ContextPanel demo={demo} onReset={onReset} />

@@ -28,7 +28,7 @@ function Bubble({ role, children }: { role: "agent" | "candidate"; children: Rea
           "max-w-[min(100%,40rem)] rounded-2xl px-4 py-3 text-[0.9375rem] leading-7",
           role === "candidate"
             ? "bg-primary text-primary-foreground"
-            : "border border-discovery-line bg-discovery-paper text-foreground",
+            : "border border-discovery-line bg-discovery-panel text-foreground",
         )}
       >
         <span className="sr-only">{role === "candidate" ? "You: " : "Agent: "}</span>
@@ -56,7 +56,7 @@ function InsightCard({
         I read the sample profile. Most of it describes backend work, but one pattern stood out that
         the profile never names:
       </p>
-      <div className="rounded-xl border border-dashed border-discovery-indigo bg-background p-4">
+      <div className="rounded-xl border border-dashed border-discovery-iris bg-background p-4">
         <div className="flex flex-wrap items-center gap-2">
           <ProvenanceChip provenance={effectiveProvenance(capability, review)} />
           <SampleBadge />
@@ -146,7 +146,7 @@ function SearchSummary({
               <li key={id}>
                 {title(id)}
                 {added.includes(id) ? (
-                  <span className="font-medium text-discovery-mint-ink"> (new)</span>
+                  <span className="font-medium text-discovery-lime-ink"> (new)</span>
                 ) : null}
               </li>
             ))}
@@ -189,10 +189,10 @@ function ProposalCard({ demo, proposal }: { demo: DiscoveryDemo; proposal: Propo
       <p>Here is what I would change. Nothing is applied until you confirm.</p>
       <fieldset
         disabled={!pending}
-        className="rounded-xl border border-discovery-indigo/40 bg-background p-4"
+        className="rounded-xl border border-discovery-iris/40 bg-background p-4"
         aria-label="Proposed criteria changes"
       >
-        <legend className="px-1 text-xs font-semibold tracking-wide text-discovery-indigo uppercase">
+        <legend className="px-1 text-xs font-semibold tracking-wide text-discovery-iris uppercase">
           Proposed changes · {pending ? "awaiting your confirmation" : proposal.status}
         </legend>
         <ul className="space-y-3">
@@ -201,7 +201,7 @@ function ProposalCard({ demo, proposal }: { demo: DiscoveryDemo; proposal: Propo
               <label className="flex cursor-pointer items-start gap-3 text-sm leading-6">
                 <input
                   type="checkbox"
-                  className="mt-1.5 h-4 w-4 accent-(--discovery-indigo)"
+                  className="mt-1.5 h-4 w-4 accent-(--discovery-iris)"
                   checked={proposal.selectedIds.includes(item.id)}
                   onChange={() => demo.toggleChange(proposal.id, item.id)}
                 />
@@ -339,7 +339,9 @@ export function ConversationView({
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <header className="space-y-3">
         <Eyebrow>Career Discovery Agent</Eyebrow>
-        <h1 className="text-4xl text-balance sm:text-5xl">Where could your career go next?</h1>
+        <h1 className="text-4xl text-balance sm:text-5xl">
+          Where could your career <span className="text-primary">go next?</span>
+        </h1>
         <p className="leading-7 text-muted-foreground">
           The agent discovers. The evidence grounds. The candidate decides.
         </p>
@@ -415,7 +417,7 @@ export function ConversationView({
 
       {canCorrect ? (
         <form
-          className="space-y-3 rounded-2xl border border-discovery-line bg-discovery-paper p-4"
+          className="space-y-3 rounded-2xl border border-discovery-line bg-discovery-panel p-4"
           onSubmit={(event) => {
             event.preventDefault();
             send();
@@ -453,7 +455,7 @@ export function ConversationView({
                   key={suggestion}
                   type="button"
                   onClick={() => setDraft(suggestion)}
-                  className="rounded-xl border border-discovery-line bg-background px-3 py-2 text-left text-sm leading-6 hover:border-discovery-indigo/50"
+                  className="rounded-xl border border-discovery-line bg-background px-3 py-2 text-left text-sm leading-6 hover:border-discovery-iris/50"
                 >
                   {suggestion}
                 </button>

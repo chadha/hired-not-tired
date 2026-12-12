@@ -15,10 +15,10 @@ import type { DiscoveryDemo } from "./use-discovery-demo";
 import { Eyebrow, ProvenanceChip, SampleBadge, StateNote, Surface } from "./primitives";
 
 const RUNG: Record<Provenance, string> = {
-  source_observed: "border-solid border-discovery-mint",
-  candidate_stated: "border-solid border-discovery-indigo/50",
+  source_observed: "border-solid border-discovery-lime",
+  candidate_stated: "border-solid border-discovery-iris/50",
   candidate_confirmed: "border-solid border-primary",
-  agent_hypothesis: "border-dashed border-discovery-indigo",
+  agent_hypothesis: "border-dashed border-discovery-iris",
   unknown: "border-dotted border-discovery-amber-ink/60",
 };
 
@@ -267,7 +267,7 @@ export function ProfessionalDnaView({ demo }: { demo: DiscoveryDemo }) {
           </Surface>
 
           <div
-            className="rounded-2xl border-x-2 border-l-discovery-indigo border-r-discovery-mint bg-discovery-paper px-3 py-5 sm:px-5"
+            className="rounded-2xl border-x-2 border-l-discovery-iris border-r-discovery-lime bg-discovery-panel px-3 py-5 sm:px-5"
             aria-label="Capability map"
           >
             {dna.clusters.map((cluster) => (
@@ -289,8 +289,8 @@ export function ProfessionalDnaView({ demo }: { demo: DiscoveryDemo }) {
                           className={cn(
                             "flex w-full flex-col gap-2 rounded-xl border bg-background p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
                             active
-                              ? "border-discovery-indigo shadow-soft"
-                              : "border-discovery-line hover:border-discovery-indigo/50",
+                              ? "border-discovery-iris shadow-soft"
+                              : "border-discovery-line hover:border-discovery-iris/50",
                           )}
                         >
                           <span
@@ -312,7 +312,7 @@ export function ProfessionalDnaView({ demo }: { demo: DiscoveryDemo }) {
                               aria-hidden="true"
                               className={cn("min-w-6 flex-1 border-t-2", RUNG[provenance])}
                             />
-                            <span className="rounded-lg bg-discovery-ivory px-2 py-1 text-xs font-medium tabular-nums text-foreground">
+                            <span className="rounded-lg bg-discovery-night px-2 py-1 text-xs font-medium tabular-nums text-foreground">
                               {capability.evidence.length === 0
                                 ? "No evidence yet"
                                 : `${capability.evidence.length} evidence`}

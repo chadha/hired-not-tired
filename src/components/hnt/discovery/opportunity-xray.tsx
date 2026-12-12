@@ -241,7 +241,7 @@ function XrayDetail({
                           <li key={item.capabilityId} className="text-sm leading-6">
                             <button
                               type="button"
-                              className="text-left font-medium text-discovery-indigo underline underline-offset-4"
+                              className="text-left font-medium text-discovery-iris underline underline-offset-4"
                               onClick={() => demo.setSelectedCapabilityId(item.capabilityId)}
                               aria-pressed={demo.selectedCapabilityId === item.capabilityId}
                             >
