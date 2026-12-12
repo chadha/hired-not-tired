@@ -55,6 +55,22 @@
   --color-brand-not-dark: var(--brand-not-dark);
   --color-brand-on-dark: var(--brand-on-dark);
   --color-brand-on-spark: var(--brand-on-spark);
+  --color-maintenance-background: var(--maintenance-background);
+  --color-maintenance-surface: var(--maintenance-surface);
+  --color-maintenance-foreground: var(--maintenance-foreground);
+  --color-maintenance-muted: var(--maintenance-muted);
+  --color-maintenance-coral: var(--maintenance-coral);
+  --color-maintenance-lime: var(--maintenance-lime);
+  --color-discovery-ivory: var(--discovery-ivory);
+  --color-discovery-paper: var(--discovery-paper);
+  --color-discovery-line: var(--discovery-line);
+  --color-discovery-indigo: var(--discovery-indigo);
+  --color-discovery-indigo-soft: var(--discovery-indigo-soft);
+  --color-discovery-mint: var(--discovery-mint);
+  --color-discovery-mint-soft: var(--discovery-mint-soft);
+  --color-discovery-mint-ink: var(--discovery-mint-ink);
+  --color-discovery-amber-soft: var(--discovery-amber-soft);
+  --color-discovery-amber-ink: var(--discovery-amber-ink);
   --font-display: "Space Grotesk", sans-serif;
   --font-sans: "Inter", system-ui, sans-serif;
   --shadow-soft: var(--shadow-soft);
@@ -81,6 +97,22 @@
   --brand-not-dark: oklch(0.71366 0.019176 261.325);
   --brand-on-dark: oklch(1 0 0);
   --brand-on-spark: oklch(1 0 0);
+  --maintenance-background: oklch(0.16 0.045 264);
+  --maintenance-surface: oklch(0.22 0.052 264);
+  --maintenance-foreground: oklch(0.975 0.008 264);
+  --maintenance-muted: oklch(0.79 0.025 264);
+  --maintenance-coral: oklch(0.75 0.205 32);
+  --maintenance-lime: oklch(0.91 0.19 124);
+  --discovery-ivory: oklch(0.972 0.013 85);
+  --discovery-paper: oklch(0.993 0.005 85);
+  --discovery-line: oklch(0.895 0.016 85);
+  --discovery-indigo: oklch(0.43 0.16 277);
+  --discovery-indigo-soft: oklch(0.945 0.03 277);
+  --discovery-mint: oklch(0.7 0.115 172);
+  --discovery-mint-soft: oklch(0.948 0.04 172);
+  --discovery-mint-ink: oklch(0.36 0.075 172);
+  --discovery-amber-soft: oklch(0.95 0.05 85);
+  --discovery-amber-ink: oklch(0.42 0.09 70);
   --background: var(--brand-on-dark);
   --foreground: var(--brand-navy);
   --card: var(--brand-mist);
@@ -172,6 +204,319 @@
   animation: rise 0.45s cubic-bezier(0, 0, 0.2, 1) both;
 }
 
+.maintenance-page {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      circle at 82% 40%,
+      color-mix(in oklab, var(--maintenance-coral) 12%, transparent),
+      transparent 32rem
+    ),
+    radial-gradient(
+      circle at 10% 85%,
+      color-mix(in oklab, var(--maintenance-lime) 6%, transparent),
+      transparent 28rem
+    ),
+    var(--maintenance-background);
+}
+
+.maintenance-page::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      color-mix(in oklab, var(--maintenance-foreground) 2.5%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--maintenance-foreground) 2.5%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 72px 72px;
+  mask-image: linear-gradient(to bottom, transparent, black 35%, transparent 95%);
+}
+
+.maintenance-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.maintenance-star {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: var(--maintenance-lime);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0.7;
+  animation: maintenance-star-float 5s ease-in-out infinite;
+}
+
+.maintenance-star-one {
+  top: 20%;
+  left: 6%;
+}
+
+.maintenance-star-two {
+  top: 13%;
+  right: 12%;
+  width: 10px;
+  height: 10px;
+  background: var(--maintenance-coral);
+  animation-delay: -1.4s;
+}
+
+.maintenance-star-three {
+  right: 5%;
+  bottom: 20%;
+  animation-delay: -3s;
+}
+
+.maintenance-star-four {
+  bottom: 14%;
+  left: 38%;
+  width: 5px;
+  height: 5px;
+  background: var(--maintenance-coral);
+  animation-delay: -2.2s;
+}
+
+.maintenance-star-five {
+  top: 42%;
+  left: 48%;
+  width: 5px;
+  height: 5px;
+  animation-delay: -4s;
+}
+
+.maintenance-illustration {
+  position: relative;
+  width: min(100%, 34rem);
+  justify-self: center;
+}
+
+.maintenance-illustration::before {
+  position: absolute;
+  inset: 22%;
+  z-index: -1;
+  content: "";
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--maintenance-coral) 15%, transparent);
+  filter: blur(70px);
+}
+
+.maintenance-orbit-line {
+  fill: none;
+  stroke: color-mix(in oklab, var(--maintenance-foreground) 17%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 12;
+  stroke-linecap: round;
+}
+
+.maintenance-orbit-line-inner {
+  stroke: color-mix(in oklab, var(--maintenance-lime) 10%, transparent);
+  stroke-dasharray: 2 15;
+}
+
+.maintenance-orbit {
+  transform-origin: 260px 220px;
+  animation: maintenance-orbit 24s linear infinite;
+}
+
+.maintenance-briefcase {
+  filter: drop-shadow(0 10px 20px color-mix(in oklab, var(--maintenance-lime) 18%, transparent));
+}
+
+.maintenance-rocket {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: maintenance-rocket-float 5s ease-in-out infinite;
+}
+
+.maintenance-wrench {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: maintenance-wrench-wiggle 4s ease-in-out infinite;
+}
+
+.maintenance-flame {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: maintenance-flame 1.4s ease-in-out infinite;
+}
+
+.maintenance-flame-core {
+  animation-delay: -0.5s;
+}
+
+.maintenance-spark {
+  animation: maintenance-twinkle 3.2s ease-in-out infinite;
+}
+
+.maintenance-spark-two {
+  animation-delay: -1.2s;
+}
+
+.maintenance-spark-three {
+  animation-delay: -2.1s;
+}
+
+.maintenance-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.5rem;
+  padding: 0.625rem 0.95rem;
+  border: 1px solid color-mix(in oklab, var(--maintenance-coral) 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--maintenance-surface) 78%, transparent);
+  box-shadow: 0 12px 34px color-mix(in oklab, var(--maintenance-background) 50%, transparent);
+  color: var(--maintenance-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.maintenance-status-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--maintenance-coral);
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--maintenance-coral) 12%, transparent);
+  animation: maintenance-status-pulse 2.8s ease-in-out infinite;
+}
+
+.maintenance-progress {
+  position: relative;
+  display: block;
+  width: 4.5rem;
+  height: 2px;
+  overflow: visible;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--maintenance-foreground) 18%, transparent);
+}
+
+.maintenance-progress-dot {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--maintenance-lime);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--maintenance-lime) 55%, transparent);
+  animation: maintenance-progress 2.4s ease-in-out infinite;
+}
+
+@keyframes maintenance-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes maintenance-rocket-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1deg);
+  }
+}
+
+@keyframes maintenance-wrench-wiggle {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes maintenance-flame {
+  0%,
+  100% {
+    transform: scaleY(0.88);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scaleY(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes maintenance-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes maintenance-star-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-12px) rotate(45deg);
+    opacity: 0.9;
+  }
+}
+
+@keyframes maintenance-status-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--maintenance-coral) 10%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in oklab, var(--maintenance-coral) 16%, transparent);
+  }
+}
+
+@keyframes maintenance-progress {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4.125rem);
+  }
+}
+
+@media (max-width: 1023px) {
+  .maintenance-illustration {
+    width: min(100%, 27rem);
+  }
+}
+
+@media (max-width: 639px) {
+  .maintenance-page::before {
+    background-size: 48px 48px;
+  }
+
+  .maintenance-illustration {
+    width: min(100%, 23rem);
+    margin-top: -0.75rem;
+  }
+
+  .maintenance-star-four,
+  .maintenance-star-five {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -180,5 +525,20 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .maintenance-star,
+  .maintenance-orbit,
+  .maintenance-rocket,
+  .maintenance-wrench,
+  .maintenance-flame,
+  .maintenance-spark,
+  .maintenance-status-dot,
+  .maintenance-progress-dot {
+    animation: none !important;
+  }
+
+  .maintenance-progress-dot {
+    transform: translateX(2.0625rem);
   }
 }

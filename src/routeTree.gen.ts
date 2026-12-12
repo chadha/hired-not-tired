@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CoachRouteImport } from './routes/coach'
+import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as OnboardRouteImport } from './routes/onboard'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const CoachRoute = CoachRouteImport.update({
   id: '/coach',
   path: '/coach',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiscoverRoute = DiscoverRouteImport.update({
+  id: '/discover',
+  path: '/discover',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardRoute = OnboardRouteImport.update({
@@ -44,6 +50,7 @@ const PrivacyRoute = PrivacyRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/coach': typeof CoachRoute
+  '/discover': typeof DiscoverRoute
   '/onboard': typeof OnboardRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/coach': typeof CoachRoute
+  '/discover': typeof DiscoverRoute
   '/onboard': typeof OnboardRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
@@ -59,21 +67,30 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/coach': typeof CoachRoute
+  '/discover': typeof DiscoverRoute
   '/onboard': typeof OnboardRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/coach' | '/onboard' | '/pricing' | '/privacy'
+  fullPaths: '/' | '/coach' | '/discover' | '/onboard' | '/pricing' | '/privacy'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/coach' | '/onboard' | '/pricing' | '/privacy'
-  id: '__root__' | '/' | '/coach' | '/onboard' | '/pricing' | '/privacy'
+  to: '/' | '/coach' | '/discover' | '/onboard' | '/pricing' | '/privacy'
+  id:
+    | '__root__'
+    | '/'
+    | '/coach'
+    | '/discover'
+    | '/onboard'
+    | '/pricing'
+    | '/privacy'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CoachRoute: typeof CoachRoute
+  DiscoverRoute: typeof DiscoverRoute
   OnboardRoute: typeof OnboardRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -93,6 +110,13 @@ declare module '@tanstack/react-router' {
       path: '/coach'
       fullPath: '/coach'
       preLoaderRoute: typeof CoachRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/discover': {
+      id: '/discover'
+      path: '/discover'
+      fullPath: '/discover'
+      preLoaderRoute: typeof DiscoverRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboard': {
@@ -122,6 +146,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CoachRoute: CoachRoute,
+  DiscoverRoute: DiscoverRoute,
   OnboardRoute: OnboardRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,

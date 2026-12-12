@@ -1,0 +1,148 @@
+import type { ReactNode } from "react";
+import {
+  CircleDashed,
+  CircleHelp,
+  FileCheck2,
+  FlaskConical,
+  Lightbulb,
+  MessageSquareQuote,
+  UserCheck,
+} from "lucide-react";
+
+import { cn } from "@/lib/utils";
+import {
+  REQUIREMENT_STATUS_LABEL,
+  type Provenance,
+  type RequirementStatus,
+} from "@/lib/discovery-prototype";
+
+const chip =
+  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium leading-none whitespace-nowrap";
+
+const PROVENANCE: Record<Provenance, { label: string; className: string; icon: typeof Lightbulb }> =
+  {
+    source_observed: {
+      label: "Source observed",
+      className: "border-discovery-mint bg-discovery-mint-soft text-discovery-mint-ink",
+      icon: FileCheck2,
+    },
+    candidate_stated: {
+      label: "You stated",
+      className: "border-discovery-indigo/30 bg-discovery-indigo-soft text-discovery-indigo",
+      icon: MessageSquareQuote,
+    },
+    candidate_confirmed: {
+      label: "You confirmed",
+      className: "border-primary bg-primary text-primary-foreground",
+      icon: UserCheck,
+    },
+    agent_hypothesis: {
+      label: "Agent hypothesis",
+      className: "border-dashed border-discovery-indigo bg-discovery-paper text-discovery-indigo",
+      icon: Lightbulb,
+    },
+    unknown: {
+      label: "Unknown",
+      className: "border-discovery-amber-ink/30 bg-discovery-amber-soft text-discovery-amber-ink",
+      icon: CircleHelp,
+    },
+  };
+
+export function ProvenanceChip({ provenance }: { provenance: Provenance }) {
+  const { label, className, icon: Icon } = PROVENANCE[provenance];
+  return (
+    <span className={cn(chip, className)}>
+      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
+
+const STATUS: Record<RequirementStatus, { className: string; icon: typeof Lightbulb }> = {
+  supported: {
+    className: "border-discovery-mint bg-discovery-mint-soft text-discovery-mint-ink",
+    icon: FileCheck2,
+  },
+  candidate_confirmed: {
+    className: "border-primary bg-primary text-primary-foreground",
+    icon: UserCheck,
+  },
+  unverified: {
+    className: "border-dashed border-discovery-indigo bg-discovery-paper text-discovery-indigo",
+    icon: CircleDashed,
+  },
+  insufficient_evidence: {
+    className: "border-discovery-amber-ink/30 bg-discovery-amber-soft text-discovery-amber-ink",
+    icon: CircleHelp,
+  },
+};
+
+export function RequirementStatusChip({ status }: { status: RequirementStatus }) {
+  const { className, icon: Icon } = STATUS[status];
+  return (
+    <span className={cn(chip, className)}>
+      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+      {REQUIREMENT_STATUS_LABEL[status]}
+    </span>
+  );
+}
+
+export function SampleBadge({ children = "Prototype sample data" }: { children?: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        chip,
+        "border-discovery-amber-ink/40 bg-discovery-amber-soft text-discovery-amber-ink",
+      )}
+    >
+      <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
+      {children}
+    </span>
+  );
+}
+
+export function Surface({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <div
+      className={cn("rounded-2xl border border-discovery-line bg-discovery-paper p-5", className)}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function Eyebrow({ children }: { children: ReactNode }) {
+  return (
+    <p className="text-xs font-semibold tracking-[0.14em] text-discovery-indigo uppercase">
+      {children}
+    </p>
+  );
+}
+
+export function StateNote({
+  tone = "neutral",
+  title,
+  children,
+  action,
+}: {
+  tone?: "neutral" | "warning";
+  title: string;
+  children: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div
+      role={tone === "warning" ? "alert" : "status"}
+      className={cn(
+        "rounded-2xl border p-5",
+        tone === "warning"
+          ? "border-discovery-amber-ink/30 bg-discovery-amber-soft"
+          : "border-dashed border-discovery-line bg-discovery-paper",
+      )}
+    >
+      <p className="font-semibold text-foreground">{title}</p>
+      <div className="mt-1 text-sm leading-6 text-muted-foreground">{children}</div>
+      {action ? <div className="mt-3">{action}</div> : null}
+    </div>
+  );
+}
