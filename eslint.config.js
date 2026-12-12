@@ -11,6 +11,7 @@ export default tseslint.config(
       "dist",
       ".output",
       ".vinxi",
+      ".oj-cache",
       "backend/.venv/**",
       "backend/.pytest_cache/**",
       "backend/.mypy_cache/**",

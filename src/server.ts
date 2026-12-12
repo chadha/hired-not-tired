@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { isPreviewHost, showsPrototype } from "./lib/maintenance";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -44,6 +45,26 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+function maintenanceDocumentResponse(request: Request, response: Response): Response {
+  const isDocumentRequest = request.method === "GET" || request.method === "HEAD";
+  const isHtml = response.headers.get("content-type")?.includes("text/html") ?? false;
+  if (!isDocumentRequest || !isHtml) return response;
+
+  // Preview hosts may open the discovery prototype; every public host stays on maintenance.
+  const url = new URL(request.url);
+  const previewHost = isPreviewHost(url.hostname, { dev: import.meta.env.DEV });
+  if (showsPrototype(previewHost, url.pathname) && response.status < 500) return response;
+
+  const headers = new Headers(response.headers);
+  headers.set("Cache-Control", "no-store");
+  headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  return new Response(response.body, {
+    status: 503,
+    statusText: "Service Unavailable",
+    headers,
+  });
+}
+
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
@@ -52,7 +73,8 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      return maintenanceDocumentResponse(request, normalized);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

@@ -1,5 +1,84 @@
 # Roadmap
 
+## Career Discovery WOW prototype (preview-only)
+
+- [x] Phase 0: read both specification documents and inventory routes, components, tokens, API clients, tests, git remotes and the maintenance gate
+- [x] Preview-only `/discover` workspace shell; published and custom domains keep the maintenance page and 503
+- [x] Professional DNA with provenance, evidence, confirm/correct/reject, and direction hypotheses on labelled sample data
+- [x] Opportunity X-Ray with requirement-level evidence mapping, unknowns and four separate alignment dimensions
+- [x] Conversational correction with visible proposed changes, clarification, explicit confirmation, versioned revisions and refined discovery
+- [x] Loading, empty, partial, error and recovery states; tests and desktop/mobile browser walkthrough
+- [ ] Blocked: live data needs FastAPI contracts for capability evidence, requirement mapping and criteria revisions; no such endpoints exist
+- [ ] Not built yet: dark workspace, company-research sources, evidence upload, pause/resume, persistence, German/Arabic
+
+## Temporary maintenance shutdown
+
+- [x] Render the exact maintenance experience at every existing and unknown public route without mounting product screens or firing career/API requests
+- [x] Add the responsive midnight/coral/lime CSS-and-SVG illustration, subtle motion, reduced-motion support and accessible semantic structure
+- [x] Return framework-supported HTTP 503 and temporary no-index metadata without countdowns, return dates, backend/data/integration/environment changes
+- [x] Add route/copy/no-request regressions and verify focused/full tests, typecheck, lint, production build and desktop/mobile Chromium without publishing
+
+## Candidate-to-verified-hiring-team correction
+
+- [x] Audit HEAD `cb296f2` against `5708920`: provider mapping, vacancy qualification, saved-result restoration, selected contacts and explicit outreach
+- [x] Keep top-five results strictly limited to real Needle vacancies with exact-job hiringTeam people; expose per-job exclusion reasons without generic-contact substitution
+- [x] Restore and render the exact verified person, role, LinkedIn URL and vacancy evidence; preserve candidate-controlled direction and job selection
+- [x] Verify candidate-owned drafting, exact-payload approval, eligibility checks, explicit provider send, truthful status, idempotency and audit without real recipients
+- [x] Add backend/frontend regressions and run full tests, typecheck, lint, production build and mocked Chromium flow; do not deploy
+
+## Calm connection-error presentation
+
+- [x] Trace session-bootstrap and Coach discovery failures without changing CORS or security settings
+- [x] Replace raw end-user diagnostics with calm actionable messaging, explicit Retry, and support-only technical details
+- [x] Preserve visible profile/results and stale-result behavior without demo fallback or swallowed failures
+- [x] Add production-UI, retry, observability, and preserved-results tests
+- [x] Run focused/full checks and production build; do not deploy or publish
+
+## Profile-driven job matching
+
+- [x] Trace the existing authenticated profile, Needle provider, persistence, discovery, ranking and Coach contracts
+- [x] Add provenance-backed normalized profiles and versioned deterministic career-direction suggestions with no mandatory target-role gate
+- [x] Search existing Needle jobs using inferred roles and evidence, then deduplicate, qualify and explainably rank verified opportunities
+- [x] Add editable career-direction controls, automatic analysis/discovery, stale-result handling and complete loading/error/empty states
+- [x] Add backend extraction/inference/ranking/auth/provider-failure tests and frontend workflow tests with mocked providers
+- [x] Run backend/frontend checks and a mocked-provider browser flow; report external provider limitations without deploying
+
+## LinkedIn profile-import payload correction
+
+- [x] Send exactly `linkedin_url` and literal `consent_confirmed: true` to the authenticated candidate import URL; remove unsupported discovery payload fields
+- [x] Update focused API and Coach contract tests while preserving the current profile sources, CV upload, ranked discovery and demo isolation
+- [x] Resolve the existing affected frontend type errors without backend or LinkedIn-auth changes
+- [x] Run focused/full frontend tests, TypeScript, lint, production build and a mocked-backend Chromium workflow; publish only after every check passes
+
+## Verified Needle vacancy and hiring-team workflow
+
+- [x] Extend the existing backend Needle adapter with bounded LinkedIn job search, full vacancy details, connected-account readiness and vacancy-specific hiringTeam evidence
+- [x] Persist ranked job/contact associations, provider provenance and idempotent provider-confirmed send results with candidate ownership and audit controls
+- [x] Wire the existing Coach to authenticated top-five discovery, honest partial/empty/provider states, inspectable contacts and eligibility-gated explicit sending
+- [x] Add provider, ownership, security, failure, ranking and frontend workflow regressions; update operator/API documentation
+- [x] Run Ruff, formatting, mypy, full pytest, frontend tests/lint/typecheck/build and browser checks without real sends
+- [ ] External activation: configure Railway `NEEDLE_API_KEY` and `NEEDLE_CONNECTED_ACCOUNT_ID`, verify an active LinkedIn Needle account, deploy, then perform read-only live verification; messaging remains separately eligibility-gated
+
+## Coach profile-discovery refinement
+
+- [x] Remove the duplicate CareerPitch LinkedIn import while preserving the authenticated profile card
+- [x] Keep authenticated discovery, per-job ranking, URL-import exclusion, and demo isolation verified
+- [x] Run the complete frontend test, typecheck, lint, and production-build checks
+
+## Job-discovery-first coach
+
+- [x] Replace primary URL import with a discovery CTA wired to authenticated discovery and per-job matching
+- [x] Add ranked results, loading/disabled states, retryable errors, and profile-guidance empty state
+- [x] Trigger the same discovery action from the existing quick prompt and verify frontend tests/build
+
+## Pitch-ready LinkedIn career intelligence workflow
+
+- [x] Add consented Needle profile import, candidate review/confirmation and durable profile revisions
+- [x] Discover, deduplicate, persist and rank up to five contact-qualified LinkedIn opportunities; keep no-contact jobs separate
+- [x] Add clearly labeled five-job interactive demo, contact evidence and reset without external actions or backend demo writes
+- [x] Add focused backend/frontend tests and verify the complete desktop/mobile pitch flow
+- [ ] External verification: live Needle requires backend-only credentials and has not been tested; no deployment or configuration change is included
+
 ## Pricing page finalization
 
 - [x] Refine benefit-led plan cards, highlight Pro and show the same implemented tools honestly across tiers
